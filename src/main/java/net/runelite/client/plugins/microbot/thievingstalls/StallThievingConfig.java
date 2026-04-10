@@ -32,7 +32,7 @@ public interface StallThievingConfig extends Config {
     @ConfigItem(
             keyName = "shouldBank",
             name = "Bank When Possible",
-            description = "Banks items thieved if possible for thieving location",
+            description = "Banks items thieved if possible for thieving location, otherwise drops them",
             position = 2
     )
     default boolean shouldBankWhenPossible() {
@@ -40,12 +40,30 @@ public interface StallThievingConfig extends Config {
     }
 
     @ConfigItem(
+            keyName = "depositInv",
+            name = "Deposit whole inventory",
+            description = "Deposit whole inventory when banking, instead of only the stall loot",
+            position = 3
+    )
+    default boolean depositInv() {return true;}
+
+    @ConfigItem(
             keyName = "alwaysDrop",
             name = "Always Drop Item ids",
             description = "Item ids to always drop even when banking",
-            position = 3
+            position = 4
     )
     default String alwaysDrop() {
         return "2309,1901";
+    }
+
+    @ConfigItem(
+            keyName = "neverDrop",
+            name = "Never Drop Item ids",
+            description = "Item ids to never drop",
+            position = 5
+    )
+    default String neverDrop() {
+        return "5972,464";
     }
 }

@@ -3,16 +3,20 @@ package net.runelite.client.plugins.microbot.thievingstalls.model;
 import lombok.AllArgsConstructor;
 import net.runelite.api.GameObject;
 import net.runelite.api.coords.WorldPoint;
+import net.runelite.client.plugins.microbot.thievingstalls.StallThievingConfig;
 import net.runelite.client.plugins.microbot.thievingstalls.constants.StallLoot;
 import net.runelite.client.plugins.microbot.util.bank.Rs2Bank;
 
 import javax.inject.Inject;
+import java.util.Arrays;
 
 @AllArgsConstructor(onConstructor_ = @Inject)
 public class VarrockTeaStallThievingSpot implements IStallThievingSpot {
 
     private static WorldPoint SAFESPOT = new WorldPoint(3270, 3412, 0);
     private static final int STALL_ID = 635;
+
+    private final StallThievingConfig config;
 
     private BotApi botApi;
 
@@ -36,7 +40,15 @@ public class VarrockTeaStallThievingSpot implements IStallThievingSpot {
     @Override
     public void bank() {
         Rs2Bank.walkToBankAndUseBank();
-        Rs2Bank.depositAll();
+
+        if (config.depositInv()) {
+            Rs2Bank.depositAll();
+        }else {
+            for (int itemId : Arrays.stream(StallLoot.TEA.getItemIds()).mapToInt(i -> i).toArray()) {
+                Rs2Bank.depositAll(itemId);
+            }
+        }
+
         Rs2Bank.closeBank();
     }
 
