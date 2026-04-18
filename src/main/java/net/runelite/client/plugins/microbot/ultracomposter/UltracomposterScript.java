@@ -27,7 +27,6 @@ public class UltracomposterScript extends Script {
         Microbot.enableAutoRunOn = true;
         Rs2Antiban.resetAntibanSettings();
         Rs2AntibanSettings.naturalMouse = true;
-        Rs2AntibanSettings.microBreakActive = true;
         Rs2AntibanSettings.usePlayStyle = true;
         Rs2AntibanSettings.simulateFatigue = true;
         Rs2AntibanSettings.simulateAttentionSpan = true;
@@ -38,11 +37,8 @@ public class UltracomposterScript extends Script {
         Rs2AntibanSettings.dynamicIntensity = true;
         Rs2AntibanSettings.moveMouseRandomly = true;
         Rs2AntibanSettings.devDebug = false;
-        Rs2Antiban.setActivity(Activity.BUYING_BEER_TANKARDS);
-        Rs2AntibanSettings.microBreakDurationLow = 2;
-        Rs2AntibanSettings.microBreakDurationHigh = 5;
+        Rs2Antiban.setActivity(Activity.MAKING_ULTRACOMPOST);
         Rs2AntibanSettings.actionCooldownChance = 0.4;
-        Rs2AntibanSettings.microBreakChance = 0.15;
         Rs2AntibanSettings.moveMouseRandomlyChance = 0.1;
 
         mainScheduledFuture = scheduledExecutorService.scheduleWithFixedDelay(() -> {
@@ -71,6 +67,11 @@ public class UltracomposterScript extends Script {
             Rs2Bank.depositAll(Ultracompost);
         }
         Rs2Inventory.waitForInventoryChanges(3000);
+        if(!Rs2Bank.hasAllItems(new int[] {Ash, Supercompost})) {
+            Microbot.showMessage("Not enough items in bank");
+            shutdown();
+            return;
+        }
         Rs2Bank.withdrawAll(Ash);
         Rs2Bank.withdrawAll(Supercompost);
         Rs2Inventory.waitForInventoryChanges(3000);
@@ -82,8 +83,6 @@ public class UltracomposterScript extends Script {
         sleepUntil(() -> Rs2Dialogue.hasCombinationDialogue(), 3000);
         Rs2Keyboard.keyPress(KeyEvent.VK_SPACE);
         sleepUntil(() -> !Rs2Inventory.hasItem(Supercompost), 40000);
-
-        Rs2Antiban.takeMicroBreakByChance();
     }
 
     @Override
