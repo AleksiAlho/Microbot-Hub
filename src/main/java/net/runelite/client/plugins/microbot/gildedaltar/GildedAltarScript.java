@@ -1,11 +1,14 @@
 package net.runelite.client.plugins.microbot.gildedaltar;
 
 import net.runelite.api.ObjectID;
+import net.runelite.api.Skill;
 import net.runelite.api.TileObject;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.widgets.Widget;
 import net.runelite.client.plugins.microbot.Microbot;
 import net.runelite.client.plugins.microbot.Script;
+import net.runelite.client.plugins.microbot.api.tileobject.Rs2TileObjectCache;
+import net.runelite.client.plugins.microbot.api.tileobject.Rs2TileObjectQueryable;
 import net.runelite.client.plugins.microbot.util.gameobject.Rs2GameObject;
 import net.runelite.client.plugins.microbot.util.inventory.Rs2Inventory;
 import net.runelite.client.plugins.microbot.util.keyboard.Rs2Keyboard;
@@ -83,7 +86,7 @@ public class GildedAltarScript extends Script {
                     return;
                 }
 
-                if (Microbot.isGainingExp) return;
+                if (!config.UseTickEfficient() && Microbot.isGainingExp) return;
 
                 calculateState();
 
@@ -98,13 +101,16 @@ public class GildedAltarScript extends Script {
                         enterHouse();
                         break;
                     case BONES_ON_ALTAR:
-                        bonesOnAltar();
+                        if(config.UseTickEfficient())
+                            bonesOnAltarEfficient();
+                        else
+                            bonesOnAltar();
                         break;
                 }
             } catch (Exception ex) {
                 System.out.println(ex.getMessage());
             }
-        }, 0, 1000, TimeUnit.MILLISECONDS);
+        }, 0, 200, TimeUnit.MILLISECONDS);
         return true;
     }
 
@@ -235,6 +241,7 @@ public class GildedAltarScript extends Script {
     }
 
     public void bonesOnAltar() {
+        Microbot.log("bonesOnAltar()");
         if(portalCoords == null){
             portalCoords = Rs2Player.getWorldLocation();
         }
@@ -248,6 +255,37 @@ public class GildedAltarScript extends Script {
         if (altar != null) {
             Rs2Inventory.useUnNotedItemOnObject("bones", altar.getId());
         Rs2Player.waitForAnimation();
+        }else {
+            Microbot.log("Altar not found");
+            return;
+        }
+
+
+
+        // Use bones on the altar if it's valid
+        if(altarCoords == null){
+            altarCoords = Rs2Player.getWorldLocation();
+        }
+        // If portal is more than 10 tiles from altar, use settings menu to leave. Else, just walk back to portal.
+        if(usePortal == null){
+            usePortal = altarCoords.distanceTo(portalCoords) <= 10;
+        }
+    }
+
+    public void bonesOnAltarEfficient() {
+        Microbot.log("bonesOnAltarEfficient()");
+        if(portalCoords == null){
+            portalCoords = Rs2Player.getWorldLocation();
+        }
+
+
+        TileObject altar = Rs2GameObject.getGameObject("Altar", true);
+        if (altar != null) {
+            Rs2Inventory.useUnNotedItemOnObject("bones", altar.getId());
+            Rs2Player.waitForXpDrop(Skill.PRAYER);
+        }else {
+            Microbot.log("Altar not found");
+            return;
         }
 
 

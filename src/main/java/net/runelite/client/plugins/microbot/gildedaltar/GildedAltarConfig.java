@@ -16,4 +16,14 @@ public interface GildedAltarConfig extends Config {
     default String GUIDE() {
         return "This only supports house advertisements. Use this script in w330";
     }
+
+    @ConfigItem(
+            keyName = "UseTickEfficient",
+            name = "Tick Efficient",
+            description = "Use tick efficient mode",
+            position = 1
+    )
+    default boolean UseTickEfficient() {
+        return true;
+    }
 }
